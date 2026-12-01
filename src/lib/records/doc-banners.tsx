@@ -67,6 +67,12 @@ const DOC_BANNERS: Record<string, DocBannerConfig> = {
   "wm-discoverability-playbook": { component: BathymetrySplash, color: "#f59e0b" },
   "wm-release-platforms": { component: AtlasDriftSplash, color: "#22c55e" },
   "wm-release-checklist": { component: TideglassSplash, color: "#a855f7" },
+  "vp-pipeline": { component: StrataSplash, color: "#f59e0b" },
+  "vp-3d-stage": { component: CubeMoireTextureSplash, color: "#d97706" },
+  "vp-character": { component: LappetsVolumeSplash, color: "#f472b6" },
+  "vp-painting": { component: TideglassSplash, color: "#a855f7" },
+  "vp-effects": { component: AbyssBloomSplash, color: "#22c55e" },
+  "vp-lip-sync": { component: WaveformSilkSplash, color: "#38bdf8" },
 };
 
 export function getDocBanner(docId: string | undefined): ReactNode {

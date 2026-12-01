@@ -9,10 +9,12 @@ import { harnessEngineeringSpace } from "@/lib/records/spaces/harness-engineerin
 import { localModelsSpace } from "@/lib/records/spaces/local-models";
 import { nextSupabaseTemplateSpace } from "@/lib/records/spaces/next-supabase-template";
 import { musicDiscoverabilityReleaseSpace } from "@/lib/records/spaces/music-discoverability-release";
+import { aiVideoProductionSpace } from "@/lib/records/spaces/ai-video-production";
 
 export const DOC_SPACES: DocSpace[] = [
   aiDiscoverabilitySpace,
   musicDiscoverabilityReleaseSpace,
+  aiVideoProductionSpace,
   autoBuildPipelineSpace,
   localModelsSpace,
   miningSpace,
