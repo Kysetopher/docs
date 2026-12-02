@@ -8,11 +8,14 @@ import type { DocSection } from "@/components/docs/DocumentationPage";
  * video is the worked example). Source of truth for the tooling:
  * Production-studio-harness docs/STUDIO.md, EDITOR.md, WORKFLOWS.md,
  * COMFYUI.md and assets/generated/trouble/LOG.md. General process as of
- * 1 Dec 2026; update as the process changes.
+ * 2 Dec 2026; update as the process changes. The breakdown clips in
+ * public/video-production/ are built from the real files of each pass by
+ * Production-studio-harness assets/generated/trouble/make_breakdowns.py.
  */
 
 const spaceId = "ai-video-production";
-const AS_OF = "1 Dec 2026";
+const AS_OF = "2 Dec 2026";
+const MEDIA = "/video-production";
 
 function createDoc(
   id: string,
@@ -115,6 +118,30 @@ function Flow({ steps }: { steps: [string, string][] }) {
   );
 }
 
+/** A breakdown clip: silent, looping, starts when it scrolls into view. */
+function Clip({ name, title, children }: { name: string; title: string; children?: ReactNode }) {
+  return (
+    <figure className="overflow-hidden rounded-xl border border-border/70 bg-black">
+      <video
+        className="block aspect-video w-full"
+        src={`${MEDIA}/${name}.mp4`}
+        poster={`${MEDIA}/${name}.jpg`}
+        autoPlay
+        muted
+        loop
+        playsInline
+        controls
+        preload="metadata"
+        aria-label={title}
+      />
+      <figcaption className="space-y-1 border-t border-border/70 bg-card p-3 text-xs leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-foreground">{title}</span>
+        {children ? <div>{children}</div> : null}
+      </figcaption>
+    </figure>
+  );
+}
+
 /* ====================================================================== */
 /* 1. The pipeline                                                         */
 /* ====================================================================== */
@@ -180,6 +207,9 @@ const pipelineSections: DocSection[] = [
           <><Strong>Everything on the beat.</Strong> Moves, cuts, ramps and transitions are keyed to the song's beat grid (e.g. 94.74 BPM → a beat every 0.633 s).</>,
           <><Strong>Don't change the workflow to fix a failure.</Strong> If a few frames fail, repaint those frames the same way with a new seed. Changing the method for everything changes the look.</>,
           <><Strong>Keep every version.</Strong> Move replaced keys aside instead of deleting them; log every decision in the production's LOG.md.</>,
+          <><Strong>Reuse before you repaint.</Strong> Painted frames are expensive: when a pass goes wrong in one second, cut back to the old frames for that second and keep the rest.</>,
+          <><Strong>Judge it in context.</Strong> Splice every test into the running cut (the first minute, then 1:20) and look at it with the music, not on its own.</>,
+          <><Strong>Staging lives in 3D.</Strong> Light, props, fire, type and extra dancers are built in the scene and keyed to song time, so they're exact, repeatable and painted over like everything else.</>,
         ]}
       />
     ),
@@ -195,6 +225,11 @@ const pipelineSections: DocSection[] = [
           older footage down to match, joins them and lays the song under it with a fade out. Unshot shots stay in the
           list as graded <Strong>placeholders</Strong> in screenplay order; each new shot replaces one line and the
           whole video rebuilds in minutes.
+        </p>
+        <p>
+          The edit list also carries <Strong>overlays</Strong> (alpha clips placed at a song time, e.g. a singing face)
+          and builds a <Strong>base cut</Strong>. Words are a separate pass over the base cut, so text can change
+          without rebuilding any shot.
         </p>
         <Callout title="Cut on the song">
           Cuts sit on section boundaries and bars (a bar at 94.74 BPM is 2.53 s). Watch for placeholder clips that
@@ -277,6 +312,9 @@ const stageSections: DocSection[] = [
           ["Path", "Position + look-at, start → end, eased or linear", "Push-ins, pans, overlooks"],
           ["Orbit", "Around a point: radius, height, azimuth range", "Reveals of the hero object"],
           ["Follow", "Position = the character's pelvis + an offset, averaged over the last ~0.45 s", "Following action (a fall, a dance): lags like an operator"],
+          ["Orbit-follow", "Circles the moving character (azimuth from → to, eased), its height rising only in the last part of the shot", "A catwalk: in front of him at the start, behind him when he stops, at shoulder level for the next shot"],
+          ["Lens swell", "The field of view opens mid-shot (40° → 62°) and closes again; the camera path doesn't change", "Showing what's around the character (a wall of letters) without moving the camera away"],
+          ["Locked + zoom", "Fixed position, centred on the stage's axis; the lens tightens over the shot (40° → 27°)", "Symmetric group choreography: the patterns read because nothing else moves"],
         ]}
       />
     ),
@@ -291,6 +329,12 @@ const stageSections: DocSection[] = [
           other object is flat black and the figure is flat colour per part (head, torso, arms, hands, legs, feet).
           The matte gives exact masks for painting and the outline used to track the figure.
         </p>
+        <Bullets
+          items={[
+            <><Strong>One figure at a time:</Strong> with several dancers, the matte can show just one of them in its part colours and every other figure black, so overlaps stay right (a copy behind him isn't painted over him).</>,
+            <><Strong>Foreground matte:</Strong> the throne and the figure in white — used to lay words <em>behind</em> them.</>,
+          ]}
+        />
       </Prose>
     ),
   },
@@ -386,6 +430,18 @@ const paintingSections: DocSection[] = [
     ),
   },
   {
+    id: "example",
+    title: "Watch it: one shot, four passes",
+    content: (
+      <Clip name="backward-dance" title="Trouble 0:42–0:50 — the backward dance (moonwalk → skips → running man)">
+        The same eight seconds at every stage, in sync: the 3D mannequin with its follow camera, the matte that
+        becomes the paint mask, the character painted on keys every 4 frames (face LoRA 0.9 + art LoRA 0.25, noise
+        0.52) with optical-flow in-betweens, and a whole-frame art-LoRA pass on top whose strength pulses with the
+        beat.
+      </Clip>
+    ),
+  },
+  {
     id: "keyframes",
     title: "Painting a keyframe",
     content: (
@@ -427,6 +483,7 @@ const paintingSections: DocSection[] = [
           <><Strong>"torch, flame, fire, candle, glowing orb"</Strong> in the negative when bright 3D hands at arm's length were painted as torches.</>,
           <><Strong>"shirtless, bare chest"</Strong> in the negative, and "fully clothed … long sleeves", when lit robe colours were read as skin.</>,
           <><Strong>Describe the action</Strong> for moving shots ("breakdancing on the steps … dynamic full body pose").</>,
+          <><Strong>Match the negative to the shot.</Strong> "back view" and "hands on hips" were in our default negative — drop them for a camera that ends up behind him, or a pose with his hands on his hips; add "seen from behind, the back of his head" to the prompt instead.</>,
         ]}
       />
     ),
@@ -454,6 +511,20 @@ const paintingSections: DocSection[] = [
           wrong person, torches, nudity) with the same workflow and a new seed; try several seeds on a stubborn key.
           Neighbouring keys that differ a lot ghost when blended: repaint one to match, or drop it and let its
           neighbours carry the stretch.
+        </p>
+      </Prose>
+    ),
+  },
+  {
+    id: "several",
+    title: "Several figures in one shot",
+    content: (
+      <Prose>
+        <p>
+          The key painter fits its crop to the matte. With seven dancers in frame that box would be the whole
+          picture, so render one <Strong>matte per figure</Strong> (the others black) and paint figure by figure:
+          each pass's output frames are the next pass's input. Paint the lead first and look; the backup dancers can
+          use fewer keys.
         </p>
       </Prose>
     ),
@@ -489,8 +560,47 @@ const effectsSections: DocSection[] = [
           ["Light paint", "Art LoRA keys every ~25 frames (noise 0.25, LoRA 0.5), carried along the optical flow", "A painterly shot that stays steady"],
           ["Ramp", "Per-key strength rising toward a cut and falling after it", "A painted bloom into a transition"],
           ["Boiling redraw", "Every frame painted on its own with its own seed", "A deliberately shifting, crawling painting"],
+          ["Beat-pulsed", "Keys on beats and half beats, noise higher on the beat (e.g. 0.34 / 0.20)", "The painting breathes with the music"],
         ]}
       />
+    ),
+  },
+  {
+    id: "no-oval",
+    title: "An art pass without the oval",
+    content: (
+      <Prose>
+        <p>
+          Painting a crop around the figure left a soft oval where the crop met the frame. For a whole-shot style
+          pass, paint <Strong>the whole frame</Strong> on keys instead (no crop, no mask) and carry it along the flow.
+          Fade it in over half a second before a cut so the light change eases in, and ramp it down through the shot
+          (here 0.3 → 0.22 → 0.18).
+        </p>
+        <Clip name="push-in-art-pass" title="Trouble 0:11–0:14 — before / after the art pass">
+          Left: the character-painted push-in. Right: art LoRA 0.7 at noise 0.3, a key every 8 frames, in-betweens
+          along the flow.
+        </Clip>
+      </Prose>
+    ),
+  },
+  {
+    id: "words",
+    title: "Words: a ghost-text pass",
+    content: (
+      <Prose>
+        <Bullets
+          items={[
+            <><Strong>Set in the brand font,</Strong> flat — no extruded block, no rim, no shadow (the 3D-block look read as clip art). Black where it's drawn, or a washed-out crimson for shouted words.</>,
+            <><Strong>Ghostly, not transparent:</Strong> flowing fractal-noise displacement (the studio's "Distorted image" effect) kicked on every beat; the same noise thins the letters into see-through holes; a fading trail; it melts apart as it leaves.</>,
+            <><Strong>On the sung word:</Strong> each word pops in at its time in the confirmed lyrics, turns slightly in perspective, and leaves on its own fade.</>,
+            <><Strong>Behind things:</Strong> multiply by the 3D foreground matte (throne + figure) and the words sit behind the throne and the dancer.</>,
+          ]}
+        />
+        <Clip name="ghost-words" title="Trouble 0:24–0:26 — SLOW DOWN, laid behind the throne">
+          Left: the base cut. Right: the word pass — staggered, stacked, washed-out crimson, behind the throne and
+          the figure.
+        </Clip>
+      </Prose>
     ),
   },
   {
@@ -577,11 +687,266 @@ const lipSyncSections: DocSection[] = [
           drift against the background, then paste each frame into the shot through the 3D matte, scaled and moved
           with it. Cut between angles of the same lip-synced head; never cover a sung line with B-roll.
         </p>
-        <Callout title={`Status (${AS_OF})`}>
-          The method is proven on a test song; Trouble's lip-sync shots (the masks singing, a sung "on ho hell" in the
-          dance) wait on the confirmed lyrics.
+        <Bullets
+          items={[
+            <><Strong>Paste the whole head,</Strong> not the mouth: a pasted mouth looked stuck on; the head moves as one. Align each LTX frame to the shot with an image registration (ECC) so the model's zoom doesn't show.</>,
+            <><Strong>Spell out the real words</Strong> ("I'm in trouble") in the prompt — the mouth shapes follow them.</>,
+            <><Strong>A singer as an overlay:</Strong> a painted still → LTX-2.3 → an art-LoRA pass → background keyed to alpha → placed full height at the side of the frame; mirrored for the answering line.</>,
+          ]}
+        />
+        <Clip name="lunge-lip-sync" title={'Trouble 0:36–0:39 — "I\'m in trouble"'}>
+          The 3D lunge, the character paint, the LTX-2.3 head pasted in with the art pass over it, and the final
+          frame with the ghost words on the sung line.
+        </Clip>
+        <Clip name="singing-face" title="Trouble 0:31–0:33 — the singing face">
+          The painted still, the LTX-2.3 clip against the vocal stem, the art pass on that clip, and the singer in
+          the shot at full height with the background keyed out.
+        </Clip>
+      </Prose>
+    ),
+  },
+];
+
+/* ====================================================================== */
+/* 7. Choreography, staging and light                                      */
+/* ====================================================================== */
+
+const stagingSections: DocSection[] = [
+  {
+    id: "motion-code",
+    title: "Motion is code",
+    summary: "Every pose is a function of song time, so a move can be re-timed or changed and re-rendered in minutes.",
+    content: (
+      <Prose>
+        <Bullets
+          items={[
+            <><Strong>Poses in the dancer's own frame</Strong> — feet on the ground at 0, facing forward, his right to +x — then placed in the scene at a spot and a turn. The same pose works anywhere, for any copy.</>,
+            <><Strong>Hands and feet are targets</Strong> (two-bone IK with elbow / knee poles): a planted foot stays exactly where it is while the body moves over it.</>,
+            <><Strong>Keyed on the beat grid</Strong> (beat n at 10.97 + n × 0.633 s in Trouble), blended with smooth steps between keys; procedural layers (sway, groove, breath) on top.</>,
+            <><Strong>Check the numbers,</Strong> not only the picture: print the pelvis and ankle positions over a move — a foot 0.7 m ahead of the hips reads as a lunge, whatever the intent.</>,
+          ]}
+        />
+      </Prose>
+    ),
+  },
+  {
+    id: "catwalk",
+    title: "Walking with attitude",
+    content: (
+      <Bullets
+        items={[
+          <><Strong>Feet on a two-beat cycle,</Strong> each planted until 62 % of it, swinging round the other leg and landing just across the centre line.</>,
+          <><Strong>Snapped hips:</Strong> the hip throws out to the standing leg on every step — the sway is a sine raised to the power 0.45 (pushed, held, swung), not a lazy sine — with a small drop right on the step and the shoulders countering.</>,
+          <><Strong>Gestures on beats:</Strong> an arm swings down-left on one beat, sweeps over the head on another and sways with a lean; keep the raised hand beside and in front of the head, or the arm passes through it.</>,
+          <><Strong>Into a pose:</Strong> both hands on the hips at the end — targets at the pelvis ± 0.17 m, elbows out.</>,
+        ]}
+      />
+    ),
+  },
+  {
+    id: "twirl",
+    title: "A real twirl",
+    content: (
+      <Prose>
+        <p>A travelling chaîné turn worked into the walk's first steps, so the walk never breaks:</p>
+        <Steps
+          items={[
+            <>The left foot lands on the beat; he <Strong>pivots on its ball</Strong> (the toe turns with him).</>,
+            <>The right leg sweeps round the outside and plants on the half beat; he finishes the turn on it while the left is drawn up to the knee (<Strong>passé</Strong>).</>,
+            <>The <Strong>hips travel over the pivot foot</Strong> — not on at walking speed (that was the bug: the planted foot ended up far ahead and it read as a lunge).</>,
+            <>Arms open to prepare, pull in to the chest to spin, flourish out coming out of it; he rises onto the ball while turning; the head <Strong>spots</Strong> — holds forward, then whips round ahead of the body.</>,
+            <>The left swings through into its next step on the beat and the walk carries on.</>,
+          ]}
+        />
+      </Prose>
+    ),
+  },
+  {
+    id: "chorus",
+    title: "Many of him: the thousand-hands chorus",
+    content: (
+      <Bullets
+        items={[
+          <><Strong>Hidden start:</Strong> four copies begin inside him, hands in prayer, blocked by his body; they step out into a line ahead, then every arm opens out of prayer.</>,
+          <><Strong>Shapes, not up and down:</Strong> a new asymmetric shape every two beats (fan, slash, halo, X, pillar, wings), each copy a fraction of a beat behind the one before — a ripple down the line.</>,
+          <><Strong>Whole bodies:</Strong> per shape and copy, the torso leans and twists (alternating down the line); one foot stays planted for the whole shot and the other steps out with each shape, the hips sinking over the stance.</>,
+          <><Strong>Patterns at the sides:</Strong> two more hop out from behind him onto the lower step, kneel facing the line and mirror each other a beat after it.</>,
+          <><Strong>Camera:</Strong> locked, dead centre on the runway, a slow lens zoom.</>,
+        ]}
+      />
+    ),
+  },
+  {
+    id: "attendants",
+    title: "Attendants and props",
+    content: (
+      <Prose>
+        <Bullets
+          items={[
+            <><Strong>Kneelers with offerings</Strong> — a skull, a porcelain mask like the throne's, a skull with a black candle — lift them on every other beat; their chests turn to follow him as he passes.</>,
+            <><Strong>Throwers time their throws to him:</Strong> on the beat when he's 1.6 m short of them, wind-up and release, the bouquet arcing to land just ahead of him.</>,
+            <><Strong>Props ride the hand targets</Strong> (an offering sits between both hands), so they move exactly with the pose.</>,
+            <><Strong>Bouquets burst</Strong> near the top of the arc: the wrap falls to the runway, 13 flowers each fly out, slow, drift up and are drawn into a turning <Strong>halo round him</Strong> that follows him down the runway and keeps circling the dancers. They tumble, glow faintly, and pulse on the beat.</>,
+          ]}
+        />
+        <Callout tone="warn" title="Mind the camera's path">
+          The orbit passed straight through a thrower standing on its side; and floating flowers that drift too
+          close to the lens blow out huge. Keep everything clear of the camera path and the halo tight.
         </Callout>
       </Prose>
+    ),
+  },
+  {
+    id: "concert",
+    title: "Concert light",
+    content: (
+      <Prose>
+        <p>One cue function of song time drives the whole rig:</p>
+        <Table
+          head={["Cue", "What", "When"]}
+          rows={[
+            ["House", "Key light, fill, window shafts and dust dim to 10 %", "Over 1.6 s as he walks out"],
+            ["Follow spot", "A narrow white spot from the rig straight down on him, casting the shadow", "Up with the house going down"],
+            ["Strobe", "The spot flashes on every eighth note, sharp decay", "From the second step on"],
+            ["Washes", "Four coloured spots over the runway, each changing colour every beat, pulsing", "As the house goes down"],
+            ["Beams", "Eight additive cones from the rig, sweeping and changing colour on the beat", "Same"],
+            ["Background", "The painted panorama on a sphere so it can be tinted: a new colour every bar, pulsing on the beat", "Same"],
+          ]}
+        />
+        <p>
+          The palette is deep and saturated, with the video's crimson and his orange in it. It carries on through the
+          next shot so the cut doesn't jump back to house light.
+        </p>
+      </Prose>
+    ),
+  },
+  {
+    id: "fire",
+    title: "Fire that lights the room",
+    content: (
+      <Prose>
+        <Bullets
+          items={[
+            <><Strong>Braziers on the runway's posts:</Strong> an iron bowl ringed with small porcelain masks (the throne's motif again).</>,
+            <><Strong>The flame is a volume,</Strong> ray-marched inside a box sitting in the bowl (30 steps): a wide root narrowing upward, split into tongues of different heights, hotter at the core.</>,
+            <><Strong>The words' displacement, in 3D:</Strong> the same flowing noise warps it, growing with height so the root holds and the tips lick and tear; ghost holes thin it higher up.</>,
+            <><Strong>Real light:</Strong> each brazier has a warm point light that flickers with incommensurate wobbles, moving over the stone, the masks and the dancers.</>,
+          ]}
+        />
+        <Callout tone="warn" title="What didn't work">
+          Camera-facing flame sheets looked flat, too bright and floated above the bowl. One volume, rooted in the
+          coals, smaller and dimmer, did.
+        </Callout>
+      </Prose>
+    ),
+  },
+  {
+    id: "type",
+    title: "3D type in the set",
+    content: (
+      <Prose>
+        <Bullets
+          items={[
+            <><Strong>The brand font, traced:</Strong> each letter rendered big, its outline and holes traced with OpenCV and extruded into a solid block — no font tooling needed.</>,
+            <><Strong>Placed like set dressing:</Strong> off the stage at stage left, facing it, 5.6 m tall, tight spacing; each letter drops 10 m and slams down on its beat with a bounce and a wobble.</>,
+            <><Strong>Readable in the dark:</Strong> black lacquer (the show's colours slide over it) and two spots in front of the word; a crimson glow plus the coloured washes turned it pink.</>,
+            <><Strong>Framed by the lens:</Strong> the camera's angle of view widens as it swings past the word, then closes again for the cut.</>,
+          ]}
+        />
+        <Clip name="catwalk-staging" title="Trouble 0:50–0:58 — the catwalk before and after staging">
+          The same walk and camera. Left: the mannequin pass. Right: the twirl, the attendants and their offerings,
+          the bouquets bursting into a halo of flowers, the mask braziers, the falling letters and the concert light.
+        </Clip>
+      </Prose>
+    ),
+  },
+  {
+    id: "heavy",
+    title: "Rendering heavy scenes",
+    content: (
+      <Bullets
+        items={[
+          <><Strong>Test stills first,</Strong> at the frames that matter (the twirl, the burst, the widest lens), then a short frame range, then the shot.</>,
+          <><Strong>Seven figures + lights:</Strong> render alone with two workers — four timed out.</>,
+          <><Strong>Every render picks its own free port</Strong> (never another app's), so renders can run side by side.</>,
+        ]}
+      />
+    ),
+  },
+];
+
+/* ====================================================================== */
+/* 8. How a shot is built (breakdowns)                                     */
+/* ====================================================================== */
+
+const breakdownSections: DocSection[] = [
+  {
+    id: "read",
+    title: "How to read these",
+    content: (
+      <Prose>
+        <p>
+          Each clip plays one shot of <Strong>Trouble</Strong> at every stage of the pipeline, in sync, built from the
+          real files of each pass. Grids read left to right, top to bottom; wipes sweep from <em>before</em> (left)
+          to <em>after</em> (right). Silent, looping. As of {AS_OF}; the video is still in production, so later
+          stages of some shots are still to come.
+        </p>
+      </Prose>
+    ),
+  },
+  {
+    id: "dance",
+    title: "A dance: mannequin to painting",
+    content: (
+      <Clip name="backward-dance" title="0:42–0:50 — moonwalk, skips, running man">
+        3D mannequin → matte → character paint (keys every 4 frames + flow) → art-LoRA pass pulsed on the beat.
+      </Clip>
+    ),
+  },
+  {
+    id: "lip-sync",
+    title: "A sung line",
+    content: (
+      <Clip name="lunge-lip-sync" title={'0:36–0:39 — "I\'m in trouble"'}>
+        3D lunge → character paint → LTX-2.3 head pasted in + art pass → ghost words on the line.
+      </Clip>
+    ),
+  },
+  {
+    id: "singer",
+    title: "A singer as an overlay",
+    content: (
+      <Clip name="singing-face" title="0:31–0:33 — the singing face">
+        Painted still → LTX-2.3 lip-sync → art pass → keyed into the shot at full height.
+      </Clip>
+    ),
+  },
+  {
+    id: "art-pass",
+    title: "A style pass",
+    content: (
+      <Clip name="push-in-art-pass" title="0:11–0:14 — the seated push-in">
+        Whole-frame art-LoRA keys every 8 frames + flow: no crop, so no oval.
+      </Clip>
+    ),
+  },
+  {
+    id: "words",
+    title: "A word pass",
+    content: (
+      <Clip name="ghost-words" title="0:24–0:26 — SLOW DOWN">
+        Ghost text over the base cut, behind the throne through the 3D foreground matte.
+      </Clip>
+    ),
+  },
+  {
+    id: "staging",
+    title: "Staging in 3D",
+    content: (
+      <Clip name="catwalk-staging" title="0:50–0:58 — the catwalk">
+        The same motion and camera before and after: twirl, attendants, flowers, braziers, letters, concert light.
+        The character paint of this scene comes next.
+      </Clip>
     ),
   },
 ];
@@ -594,7 +959,7 @@ export const aiVideoProductionSpace: DocSpace = {
   id: spaceId,
   title: "AI Video Production",
   description:
-    "How we make music videos from a 3D stage, a sculpted 3D character and AI painting passes: the pipeline, the stage and backgrounds, the character and rig, the painting passes, art-LoRA effects and transitions, and lip-sync.",
+    "How we make music videos from a 3D stage, a sculpted 3D character and AI painting passes: the pipeline, the stage and backgrounds, the character and rig, the painting passes, art-LoRA effects and transitions, lip-sync, choreography and concert staging — with before/after breakdowns of real shots.",
   href: `/spaces/${spaceId}`,
   cardIcon: "mdi:movie-open-play-outline",
   docs: [
@@ -651,6 +1016,24 @@ export const aiVideoProductionSpace: DocSpace = {
       "Making a face or a mask sing the actual song, and putting it into the shot.",
       "mdi:microphone-variant",
       lipSyncSections,
+    ),
+    createDoc(
+      "vp-staging",
+      "Choreography, Staging & Light",
+      "Motion as code, a real twirl, a many-armed chorus, attendants and props, concert light, volumetric fire and 3D type.",
+      "Choreography, Staging and Light",
+      "Everything that happens on the stage, built in 3D and keyed to the song.",
+      "mdi:spotlight-beam",
+      stagingSections,
+    ),
+    createDoc(
+      "vp-breakdowns",
+      "How a Shot Is Built",
+      "Before/after videos of real shots: mannequin → matte → character paint → art pass → words.",
+      "How a Shot Is Built",
+      "Shots from Trouble at every stage of the pipeline, side by side.",
+      "mdi:filmstrip-box-multiple",
+      breakdownSections,
     ),
   ],
 };

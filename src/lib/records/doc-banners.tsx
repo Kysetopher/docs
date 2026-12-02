@@ -73,6 +73,8 @@ const DOC_BANNERS: Record<string, DocBannerConfig> = {
   "vp-painting": { component: TideglassSplash, color: "#a855f7" },
   "vp-effects": { component: AbyssBloomSplash, color: "#22c55e" },
   "vp-lip-sync": { component: WaveformSilkSplash, color: "#38bdf8" },
+  "vp-staging": { component: HexCurrentSplash, color: "#ef4444" },
+  "vp-breakdowns": { component: UndertowSplash, color: "#eab308" },
 };
 
 export function getDocBanner(docId: string | undefined): ReactNode {
