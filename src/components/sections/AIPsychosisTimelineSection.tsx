@@ -1,4 +1,4 @@
-import { TimelineGraph, type TimelineYearColumn } from "@/components/graph/timeline-graph";
+import { TimelineGraph, type TimelineYearColumn } from "@chris/ui/charts";
 import { ReferenceChip } from "@/components/ui/reference-chip";
 import { REFERENCES } from "@/lib/records/references";
 

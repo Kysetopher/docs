@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, Slider } from "@chris/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
-import { GRAPH_COLORS } from "@/components/graph/graph-colors";
+import { CHART_COLORS as GRAPH_COLORS } from "@chris/ui/charts";
 import { cn } from "@/lib/utils";
 
 type ProjectionInputs = {
@@ -248,12 +248,12 @@ function ProjectionChart({
       .append("g")
       .attr("transform", `translate(0,${innerHeight})`)
       .call(xAxis as never)
-      .call((group) => group.selectAll("text").attr("fill", "hsl(var(--muted-foreground))"));
+      .call((group) => group.selectAll("text").attr("fill", "var(--color-muted-foreground)"));
 
     root
       .append("g")
       .call(yAxis as never)
-      .call((group) => group.selectAll("text").attr("fill", "hsl(var(--muted-foreground))"));
+      .call((group) => group.selectAll("text").attr("fill", "var(--color-muted-foreground)"));
 
     root
       .append("g")
@@ -264,19 +264,19 @@ function ProjectionChart({
       .attr("x2", innerWidth)
       .attr("y1", (tick) => y(tick))
       .attr("y2", (tick) => y(tick))
-      .attr("stroke", "hsl(var(--border) / 0.5)")
+      .attr("stroke", "color-mix(in srgb, var(--color-border) 50%, transparent)")
       .attr("stroke-dasharray", "4 6");
 
     root
       .append("path")
       .datum(data)
-      .attr("fill", "hsl(var(--chart-1) / 0.12)")
+      .attr("fill", "color-mix(in srgb, var(--color-chart-1) 12%, transparent)")
       .attr("d", revenueArea as never);
 
     root
       .append("path")
       .datum(data)
-      .attr("fill", "hsl(var(--chart-4) / 0.12)")
+      .attr("fill", "color-mix(in srgb, var(--color-chart-4) 12%, transparent)")
       .attr("d", profitArea as never);
 
     root
@@ -498,15 +498,15 @@ export function BusinessPlanProjectionModel() {
             <div className="overflow-hidden border border-border/40 bg-background/20">
               <div className="flex flex-wrap items-center gap-4 border-b border-border/40 px-4 py-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--chart-1)]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-chart-1)]" />
                   Revenue
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--chart-4)]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-chart-4)]" />
                   Cost
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--chart-3)]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-chart-3)]" />
                   Profit
                 </span>
               </div>

@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@chris/tokens": "https://github.com/Kysetopher/design-system/archive/813da8d991ae6c5f3d885d3d2c25aa4e1f2a0e93.tar.gz",
-    "@chris/ui": "https://github.com/Kysetopher/ui/archive/9f3cc28.tar.gz",
+    "@chris/ui": "https://github.com/Kysetopher/ui/archive/7b0b512.tar.gz",
     "@fontsource-variable/geist-mono": "^5.2.6",
     "@fontsource-variable/inter": "^5.3.1",
     "@iconify/react": "^6.0.2",

@@ -2,7 +2,7 @@ import {
   MechanismFlowGraph,
   type MechanismLink,
   type MechanismNode,
-} from "@/components/graph/mechanism-flow-graph";
+} from "@chris/ui/charts";
 
 const MECHANISM_NODES: MechanismNode[] = [
   { id: "A", label: "Preference optimization and RLHF", column: 0, row: 2 },
