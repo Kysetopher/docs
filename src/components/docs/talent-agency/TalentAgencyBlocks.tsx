@@ -1,9 +1,8 @@
+import { Card, CardContent, CardHeader, CardTitle, buttonClass, cn } from "@chris/ui";
 ﻿import type { ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReferenceChip } from "@/components/ui/reference-chip";
-import { Button } from "@/components/ui/button";
 import { BusinessPlanPhasePath, BusinessPlanValueCard } from "@/components/docs/business-plan";
 import type { BusinessPlanPhase, BusinessPlanReferenceMap, BusinessPlanCardSpec } from "@/components/docs/business-plan";
 
@@ -263,27 +262,13 @@ type TalentAgencyCustomerExperienceFrameProps = {
 export function TalentAgencyCustomerExperiencePageFrame({ mode }: TalentAgencyCustomerExperienceFrameProps) {
   const overlayButton =
     mode === "expanded" ? (
-      <Button
-        asChild
-        variant="outline"
-        size="icon"
-        className="rounded-none border-white/15 bg-white/5 text-white hover:bg-white/10"
-      >
-        <Link to="/spaces/talent-agency" aria-label="Back to space">
+      <Link to="/spaces/talent-agency" aria-label="Back to space" className={cn(buttonClass({ size: "icon" }), "rounded-none border-white/15 bg-white/5 text-white hover:bg-white/10")}>
           <Icon icon="mdi:arrow-left" className="h-4 w-4" />
         </Link>
-      </Button>
     ) : (
-      <Button
-        asChild
-        variant="outline"
-        size="icon"
-        className="rounded-none border-white/15 bg-white/5 text-white hover:bg-white/10"
-      >
-        <Link to="/spaces/talent-agency/customer-experience" aria-label="Expand customer experience">
+      <Link to="/spaces/talent-agency/customer-experience" aria-label="Expand customer experience" className={cn(buttonClass({ size: "icon" }), "rounded-none border-white/15 bg-white/5 text-white hover:bg-white/10")}>
           <Icon icon="mdi:open-in-new" className="h-4 w-4" />
         </Link>
-      </Button>
     );
 
   return (

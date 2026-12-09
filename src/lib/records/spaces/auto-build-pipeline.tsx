@@ -1,6 +1,6 @@
+import { Card, CardContent } from "@chris/ui";
 import type { DocRecord, DocSpace } from "@/lib/records/doc-types";
 import type { DocSection } from "@/components/docs/DocumentationPage";
-import { Card, CardContent } from "@/components/ui/card";
 import { BusinessPlanProjectionModel } from "@/components/docs/business-plan";
 import {
   BusinessPlanCostTable,

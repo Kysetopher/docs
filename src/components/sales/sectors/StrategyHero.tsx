@@ -1,13 +1,10 @@
+import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, RangeSlider } from "@chris/ui";
 import { useMemo, useState } from "react";
 import { SectorHeader } from "./SectorHeader";
 import { ICPTierMatrixGraph, type TierDataPoint } from "@/components/graph/ICPTierMatrixGraph";
 import { GlobalPortfolioSunburst, type SunburstNode } from "@/components/graph/GlobalPortfolioSunburst";
 import { targetSectionsContent, SALES_REFERENCES } from "@/lib/records/sales/target-sections";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Icon } from "@iconify/react";
-import { Slider } from "@/components/ui/slider";
 
 type CompanySizeBucket = "10-50" | "51-200" | "201-500" | "500+";
 type AiMarginBucket = "0-25" | "26-50" | "51-75" | "76-100";
@@ -326,7 +323,7 @@ export function StrategyHero({ isOpen, onToggle }: { isOpen?: boolean; onToggle?
               <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
                 <DialogTrigger asChild>
                   <Button 
-                    variant="outline" 
+                    variant="default" 
                     className="h-12 gap-3 rounded-2xl border-white/10 bg-slate-950/80 px-5 text-sm font-bold tracking-tight backdrop-blur-2xl hover:bg-slate-900 transition-all shadow-[0_0_40px_rgba(0,0,0,0.5)] hover:border-primary/40 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Icon icon="mdi:filter-variant" className="h-5 w-5 text-primary" />
@@ -368,13 +365,13 @@ export function StrategyHero({ isOpen, onToggle }: { isOpen?: boolean; onToggle?
                           {filters.employeeRange[0].toLocaleString()} - {filters.employeeRange[1] >= MAX_EMPLOYEES ? "500k+" : filters.employeeRange[1].toLocaleString()}
                         </div>
                       </div>
-                      <Slider
-                        defaultValue={[0, 100]}
+                      <RangeSlider
                         max={100}
                         step={0.1}
+                        labels={["Minimum employees", "Maximum employees"]}
                         value={[toLog(filters.employeeRange[0]), toLog(filters.employeeRange[1])]}
-                        onValueChange={(val) => {
-                          const [min, max] = val as [number, number];
+                        onChange={(val) => {
+                          const [min, max] = val;
                           setFilters(f => ({ ...f, employeeRange: [toPhys(min), toPhys(max)] }));
                         }}
                         className="py-6"
@@ -401,10 +398,10 @@ export function StrategyHero({ isOpen, onToggle }: { isOpen?: boolean; onToggle?
                       <span className="text-foreground font-bold">{filteredTargetIds.size}</span> targets visible in the current view
                     </div>
                     <div className="flex items-center gap-3">
-                      <Button variant="ghost" size="sm" onClick={clearFilters} className="font-bold">
+                      <Button variant="ghost" onClick={clearFilters} className="font-bold">
                         Reset All
                       </Button>
-                      <Button size="sm" onClick={() => setFilterOpen(false)} className="font-bold px-6 shadow-lg shadow-primary/20">
+                      <Button onClick={() => setFilterOpen(false)} className="font-bold px-6 shadow-lg shadow-primary/20">
                         Apply View
                       </Button>
                     </div>

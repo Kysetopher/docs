@@ -1,13 +1,8 @@
+import { AppShell, Button, Collapsible, NavItem, Page, ResizableSidebar, SidebarSection, Tree, type TreeNode } from "@chris/ui";
 import React, { useEffect, useMemo, useState } from "react";
-import SimpleBar from "simplebar-react";
 import { useNavigate } from "react-router-dom";
-import CollapsibleSidebarLayout from "@/components/core/CollapsibleSidebarLayout";
-import { Hierarchy, type TreeNode } from "@/components/ui/hierarchy";
 import { Tag } from "@/components/ui/tag";
-import { cn } from "@/lib/utils";
 import type { DocTag } from "@/lib/records/tag-records";
-import { Collapsible } from "@/components/ui/collapsible";
-import { Button } from "../ui/button";
 import { Icon } from "@iconify/react";
 import { type ReactNode } from "react";
 
@@ -26,7 +21,7 @@ function buildHierarchy(sections: DocSection[]): TreeNode[] {
     label: section.title,
     meta: { sectionId: section.id, tags: section.tags },
     children: section.children ? buildHierarchy(section.children) : undefined,
-    defaultExpanded: true,
+    defaultOpen: true,
   }));
 }
 
@@ -118,26 +113,12 @@ function SectionContent({
       )}
 
       {/* COLLAPSIBLE CHILDREN */}
-      <Collapsible
-        id={`${section.id}-content`}
-        open={open}
-        onOpenChange={setOpen}
-        className="pl-9" // line up under text after chevron
-        // hide Collapsible's own internal trigger button
-        triggerClassName="hidden"
-        // keep the content full width (and NOT affecting the header row)
-        contentClassName="block"
-        mountNoAnimate
-      >
+      <Collapsible open={open} onOpenChange={setOpen} className="pl-9">
         <div className="space-y-4 pt-2">
           {section.children && section.children.length > 0 ? (
-            <div className=" border-l border-border/60 pl-4">
+            <div className="border-l border-border/60 pl-4">
               {section.children.map((child) => (
-                <SectionContent
-                  key={child.id}
-                  section={child}
-                  depth={depth + 1}
-                />
+                <SectionContent key={child.id} section={child} depth={depth + 1} />
               ))}
             </div>
           ) : null}
@@ -229,96 +210,81 @@ export function DocumentationPage({
     }
   };
 
-  const renderHierarchyLabel = (node: TreeNode) => {
+  const tocNode = (node: TreeNode) => {
     const meta = (node.meta as { sectionId?: string; tags?: DocTag[] }) || {};
     const tags = meta.tags ?? [];
-
-    return (
-      <button
-        type="button"
-        onClick={() => meta.sectionId && handleSelect(meta.sectionId)}
-        className={cn(
-          "group flex w-full items-center gap-2 rounded-sm py-1 text-left text-sm",
-          meta.sectionId === selectedId ? "text-primary" : "text-muted-foreground"
-        )}
-      >
+    return tags.length > 0 ? (
+      <span className="flex min-w-0 items-center gap-2">
         <span className="truncate">{node.label}</span>
-        {tags.length > 0 ? (
-          <span className="ml-auto flex shrink-0 items-center gap-1.5">
-            {tags.map((tag) => (
-              <Tag key={tag.id} tag={tag} compact iconOnly borderless />
-            ))}
-          </span>
-        ) : null}
-      </button>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          {tags.map((tag) => (
+            <Tag key={tag.id} tag={tag} compact iconOnly borderless />
+          ))}
+        </span>
+      </span>
+    ) : (
+      node.label
     );
   };
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
-      <CollapsibleSidebarLayout
-        sidebar={
-          <div className="space-y-4 ">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-0 border-b justify-start rounded-none"
-              onClick={() => navigate(backHref)}
-            >
-              <Icon icon="mdi:arrow-left" className="mr-2 h-4 w-4" />
+    <AppShell
+      mobileTitle={header.title}
+      sidebar={
+        <ResizableSidebar storageKey="docs" defaultWidth={288}>
+          <SidebarSection>
+            <NavItem icon="arrow-left" onClick={() => navigate(backHref)}>
               {backLabel}
-            </Button>
-
-            <Hierarchy
+            </NavItem>
+          </SidebarSection>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Tree
               nodes={hierarchyNodes}
               selectedId={selectedId}
-              renderLabel={(node) => renderHierarchyLabel(node)}
-              className="space-y-1  pl-4"
+              onSelect={(node) => {
+                const id = (node.meta as { sectionId?: string } | undefined)?.sectionId;
+                if (id) handleSelect(id);
+              }}
+              renderLabel={tocNode}
             />
           </div>
-        }
-      >
-        <main className="flex h-full flex-col overflow-hidden">
-          <SimpleBar className="flex-1" style={{ maxHeight: "100%" }}>
-            <div >
-              {header.bannerImageUrl ? (
-                <div className="overflow-hidden bg-background/30">
-                  <img
-                    src={header.bannerImageUrl}
-                    alt={header.bannerImageAlt ?? `${header.title} banner`}
-                    className="h-32 w-full object-cover sm:h-40 lg:h-48"
-                    loading="lazy"
-                  />
-                </div>
-              ) : banner ? (
-                <div className="overflow-hidden">
-                  <div className="relative h-40 sm:h-48 lg:h-56">{banner}</div>
-                </div>
-              ) : null}
+        </ResizableSidebar>
+      }
+    >
+      <Page padding="none">
+        {header.bannerImageUrl ? (
+          <div className="overflow-hidden bg-background/30">
+            <img
+              src={header.bannerImageUrl}
+              alt={header.bannerImageAlt ?? `${header.title} banner`}
+              className="h-32 w-full object-cover sm:h-40 lg:h-48"
+              loading="lazy"
+            />
+          </div>
+        ) : banner ? (
+          <div className="overflow-hidden">
+            <div className="relative h-40 sm:h-48 lg:h-56">{banner}</div>
+          </div>
+        ) : null}
 
-              <header className="space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  {header.icon ? <Icon icon={header.icon} className="h-4 w-4 text-primary" /> : null}
-                  <span>{header.title}</span>
-                </div>
-                <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{header.title}</h1>
-                {header.description ? (
-                  <p className="text-lg text-muted-foreground">
-                    {header.description}
-                  </p>
-                ) : null}
-              </header>
-
-              <div className="space-y-2">
-                {sections.map((section) => (
-                  <SectionContent key={section.id} section={section} />
-                ))}
-              </div>
+        <div className="mx-auto max-w-5xl px-6 py-6">
+          <header className="space-y-3 pb-4">
+            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {header.icon ? <Icon icon={header.icon} className="h-4 w-4 text-primary" /> : null}
+              <span>{header.title}</span>
             </div>
-          </SimpleBar>
-        </main>
-      </CollapsibleSidebarLayout>
-    </div>
+            <h1 className="text-3xl font-bold tracking-tight">{header.title}</h1>
+            {header.description ? <p className="text-base text-muted-foreground">{header.description}</p> : null}
+          </header>
+
+          <div className="space-y-2">
+            {sections.map((section) => (
+              <SectionContent key={section.id} section={section} />
+            ))}
+          </div>
+        </div>
+      </Page>
+    </AppShell>
   );
 }
 

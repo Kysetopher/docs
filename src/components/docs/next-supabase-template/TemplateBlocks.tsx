@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "@iconify/react";
-import { Collapsible } from "@/components/ui/collapsible";
+import { Collapsible } from "@chris/ui";
 import { cn } from "@/lib/utils";
 
 export function CodeBlock({ code, language = "bash", title }: { code: string; language?: string; title?: string }) {
@@ -196,10 +196,9 @@ export type TechStackGroup = {
 export function TechStack({ groups }: { groups: TechStackGroup[] }) {
   return (
     <Collapsible
-      className="overflow-hidden rounded-2xl border border-border/60 bg-background/60"
-      triggerClassName="flex h-auto w-full items-center justify-start gap-2 rounded-none px-4 py-3 text-left text-sm font-semibold text-foreground"
+      className="overflow-hidden border border-border bg-background/60"
+      headerClassName="px-4 py-3 font-semibold text-foreground"
       label="Detailed tech stack"
-      triggerLabel="Toggle tech stack"
     >
       <div className="space-y-5 border-t border-border/60 p-4">
         {groups.map((group) => (

@@ -1,5 +1,5 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@chris/ui";
 import type { ReactNode } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { BusinessPlanCostRow } from "./types";
 
 type BusinessPlanCostTableProps = {

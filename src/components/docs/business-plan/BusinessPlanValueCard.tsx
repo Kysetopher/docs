@@ -1,5 +1,5 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@chris/ui";
 import type { ReactNode } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReferenceList } from "./ReferenceList";
 import type { BusinessPlanCardSpec, BusinessPlanReferenceMap } from "./types";
 

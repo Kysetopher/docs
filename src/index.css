@@ -1,57 +1,27 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist-mono";
+/* Shared design tokens (colours, radii, fonts, status colours) and the shared UI library. */
+@import "@chris/tokens/theme.css";
+@import "@chris/ui/ui.css";
+
+:root {
+  color-scheme: dark;
+}
 
 @layer base {
-  :root {
-    --background: 1 0 0;
-    --foreground: 0.145 0 0;
-    --card: 1 0 0;
-    --card-foreground: 0.145 0 0;
-    --popover: 1 0 0;
-    --popover-foreground: 0.145 0 0;
-    --primary: 0.205 0 0;
-    --primary-foreground: 0.985 0 0;
-    --secondary: 0.97 0 0;
-    --secondary-foreground: 0.205 0 0;
-    --muted: 0.97 0 0;
-    --muted-foreground: 0.556 0 0;
-    --accent: 55.396% 0.23556 262.622;
-    --accent-foreground: 0.205 0 0;
-    --destructive: 0.577 0.245 27.325;
-    --destructive-foreground: 0.985 0 0;
-    --border: 0.922 0 0;
-    --input: 0.922 0 0;
-    --ring: 0.708 0 0;
-    --radius: 0.625rem;
-    --chart-1: 0.87 0 0;
-    --chart-2: 0.556 0 0;
-    --chart-3: 0.439 0 0;
-    --chart-4: 0.371 0 0;
-    --chart-5: 0.269 0 0;
-    --sidebar: 0.985 0 0;
-    --sidebar-foreground: 0.145 0 0;
-    --sidebar-primary: 0.205 0 0;
-    --sidebar-primary-foreground: 0.985 0 0;
-    --sidebar-accent: 0.97 0 0;
-    --sidebar-accent-foreground: 0.205 0 0;
-    --sidebar-border: 0.922 0 0;
-    --sidebar-ring: 0.708 0 0;
-  }
-
-
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--color-border);
   }
-
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
   body {
-    @apply antialiased bg-background text-foreground;
-  }
-  .theme {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-  }
-  html {
-    @apply font-sans;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 }

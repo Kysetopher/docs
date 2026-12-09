@@ -1,7 +1,6 @@
+import { Card, CardContent, CardHeader, CardTitle, Slider } from "@chris/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Slider } from "@/components/ui/slider";
 import { GRAPH_COLORS } from "@/components/graph/graph-colors";
 import { cn } from "@/lib/utils";
 
@@ -155,13 +154,7 @@ function SliderRow({
         </div>
         <p className="text-sm font-semibold text-primary">{valueLabel}</p>
       </div>
-      <Slider
-        value={[value]}
-        min={min}
-        max={max}
-        step={step}
-        onValueChange={(next) => onChange(next[0] ?? value)}
-      />
+      <Slider value={value} min={min} max={max} step={step} label={label} onChange={onChange} />
       <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
         <span>{minLabel}</span>
         <span>{maxLabel}</span>
