@@ -22,8 +22,6 @@ export function DocRecordPage() {
       header={doc.header}
       banner={getDocBanner(doc.id) ?? null}
       sections={doc.sections}
-      backHref={resolvedSpace.href}
-      backLabel={`${resolvedSpace.title} Space`}
     />
   );
 }

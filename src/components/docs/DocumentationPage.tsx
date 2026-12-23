@@ -1,10 +1,11 @@
-import { AppShell, Button, Collapsible, NavItem, Page, ResizableSidebar, SidebarSection, Tree, type TreeNode } from "@chris/ui";
-import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Collapsible, Button } from "@chris/ui";
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Tag } from "@/components/ui/tag";
 import type { DocTag } from "@/lib/records/tag-records";
 import { Icon } from "@iconify/react";
 import { type ReactNode } from "react";
+import { useDocsNav, useDocsTitle } from "@/context/DocsNavContext";
 
 export type DocSection = {
   id: string;
@@ -15,17 +16,7 @@ export type DocSection = {
   children?: DocSection[];
 };
 
-function buildHierarchy(sections: DocSection[]): TreeNode[] {
-  return sections.map((section) => ({
-    id: section.id,
-    label: section.title,
-    meta: { sectionId: section.id, tags: section.tags },
-    children: section.children ? buildHierarchy(section.children) : undefined,
-    defaultOpen: true,
-  }));
-}
-
-function flattenSections(sections: DocSection[]): DocSection[] {
+export function flattenSections(sections: DocSection[]): DocSection[] {
   return sections.flatMap((section) => [
     section,
     ...(section.children ? flattenSections(section.children) : []),
@@ -140,10 +131,12 @@ export type DocumentationPageProps = {
   sections: DocSection[];
   header?: DocumentationHeader;
   banner?: ReactNode;
-  backHref?: string;
-  backLabel?: string;
 };
 
+/**
+ * One doc's page. Rendered inside the shared docs layout, whose sidebar shows this doc's outline
+ * and gets the active section from here (scroll spy and #hash links).
+ */
 export function DocumentationPage({
   sections,
   header = {
@@ -152,29 +145,28 @@ export function DocumentationPage({
       "A living reference for the astrology companion app. Update the documentation below to refresh the navigation automatically.",
   },
   banner,
-  backHref = "/docs",
-  backLabel = "Documentation Spaces",
 }: DocumentationPageProps) {
-  const [selectedId, setSelectedId] = useState<string>(sections[0]?.id ?? "");
-  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const { setActiveSectionId } = useDocsNav();
+  const allSections = React.useMemo(() => flattenSections(sections), [sections]);
+  useDocsTitle(header.title);
 
-  const hierarchyNodes = useMemo(() => buildHierarchy(sections), [sections]);
-  const allSections = useMemo(() => flattenSections(sections), [sections]);
+  // Start on the first section; a #hash (from the sidebar or a link) takes over below.
+  useEffect(() => {
+    setActiveSectionId(sections[0]?.id);
+  }, [sections, setActiveSectionId]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash) {
-      const hash = window.location.hash.replace("#", "");
-      if (hash) {
-        const el = document.getElementById(hash);
-        if (el) {
-          setTimeout(() => {
-            el.scrollIntoView({ behavior: "auto", block: "start" });
-            setSelectedId(hash);
-          }, 100);
-        }
-      }
-    }
-  }, []);
+    const id = hash.replace("#", "");
+    if (!id) return undefined;
+    const el = document.getElementById(id);
+    if (!el) return undefined;
+    const timer = window.setTimeout(() => {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
+      setActiveSectionId(id);
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [hash, setActiveSectionId]);
 
   useEffect(() => {
     if (allSections.length === 0) return undefined;
@@ -186,7 +178,7 @@ export function DocumentationPage({
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
         if (visible[0]?.target?.id) {
-          setSelectedId(visible[0].target.id);
+          setActiveSectionId(visible[0].target.id);
         }
       },
       { rootMargin: "-40% 0px -40% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
@@ -198,93 +190,55 @@ export function DocumentationPage({
     });
 
     return () => observer.disconnect();
-  }, [allSections]);
+  }, [allSections, setActiveSectionId]);
 
-  const handleSelect = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    setSelectedId(sectionId);
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", `#${sectionId}`);
-    }
-  };
-
-  const tocNode = (node: TreeNode) => {
-    const meta = (node.meta as { sectionId?: string; tags?: DocTag[] }) || {};
-    const tags = meta.tags ?? [];
-    return tags.length > 0 ? (
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate">{node.label}</span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          {tags.map((tag) => (
-            <Tag key={tag.id} tag={tag} compact iconOnly borderless />
-          ))}
-        </span>
-      </span>
-    ) : (
-      node.label
-    );
-  };
+  const media = header.bannerImageUrl ? (
+    <img
+      src={header.bannerImageUrl}
+      alt={header.bannerImageAlt ?? `${header.title} banner`}
+      className="absolute inset-0 h-full w-full object-cover"
+      loading="lazy"
+    />
+  ) : (
+    banner
+  );
 
   return (
-    <AppShell
-      mobileTitle={header.title}
-      sidebar={
-        <ResizableSidebar storageKey="docs" defaultWidth={288}>
-          <SidebarSection>
-            <NavItem icon="arrow-left" onClick={() => navigate(backHref)}>
-              {backLabel}
-            </NavItem>
-          </SidebarSection>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <Tree
-              nodes={hierarchyNodes}
-              selectedId={selectedId}
-              onSelect={(node) => {
-                const id = (node.meta as { sectionId?: string } | undefined)?.sectionId;
-                if (id) handleSelect(id);
-              }}
-              renderLabel={tocNode}
-            />
-          </div>
-        </ResizableSidebar>
-      }
-    >
-      <Page padding="none">
-        {header.bannerImageUrl ? (
-          <div className="overflow-hidden bg-background/30">
-            <img
-              src={header.bannerImageUrl}
-              alt={header.bannerImageAlt ?? `${header.title} banner`}
-              className="h-32 w-full object-cover sm:h-40 lg:h-48"
-              loading="lazy"
-            />
-          </div>
-        ) : banner ? (
-          <div className="overflow-hidden">
-            <div className="relative h-40 sm:h-48 lg:h-56">{banner}</div>
-          </div>
-        ) : null}
-
-        <div className="mx-auto max-w-5xl px-6 py-6">
-          <header className="space-y-3 pb-4">
-            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              {header.icon ? <Icon icon={header.icon} className="h-4 w-4 text-primary" /> : null}
-              <span>{header.title}</span>
+    <>
+      {media ? (
+        // The splash is the banner: title at the top, description at the bottom, over it.
+        <section className="relative isolate h-64 overflow-hidden sm:h-72 lg:h-80">
+          <div className="absolute inset-0 opacity-85">{media}</div>
+          <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/35 to-background" />
+          <header className="relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-between gap-6 px-6 py-8">
+            <div className="flex items-center gap-3">
+              {header.icon ? <Icon icon={header.icon} className="h-7 w-7 shrink-0 text-primary" /> : null}
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{header.title}</h1>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight">{header.title}</h1>
-            {header.description ? <p className="text-base text-muted-foreground">{header.description}</p> : null}
+            {header.description ? (
+              <p className="max-w-3xl text-base text-foreground/85">{header.description}</p>
+            ) : null}
           </header>
-
-          <div className="space-y-2">
-            {sections.map((section) => (
-              <SectionContent key={section.id} section={section} />
-            ))}
+        </section>
+      ) : (
+        <header className="mx-auto max-w-5xl space-y-3 px-6 pt-6 pb-4">
+          <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            {header.icon ? <Icon icon={header.icon} className="h-4 w-4 text-primary" /> : null}
+            <span>{header.title}</span>
           </div>
+          <h1 className="text-3xl font-bold tracking-tight">{header.title}</h1>
+          {header.description ? <p className="text-base text-muted-foreground">{header.description}</p> : null}
+        </header>
+      )}
+
+      <div className="mx-auto max-w-5xl px-6 py-6">
+        <div className="space-y-2">
+          {sections.map((section) => (
+            <SectionContent key={section.id} section={section} />
+          ))}
         </div>
-      </Page>
-    </AppShell>
+      </div>
+    </>
   );
 }
 

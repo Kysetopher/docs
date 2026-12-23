@@ -1,9 +1,7 @@
-import { DocsShell } from "@/components/docs/DocsShell";
 import { SPLASHES } from "@chris/ui/splash";
 
 export function SplashesPage() {
   return (
-    <DocsShell>
       <div className="h-full overflow-y-auto">
 
           <section className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -26,6 +24,5 @@ export function SplashesPage() {
             ))}
           </section>
       </div>
-    </DocsShell>
   );
 }

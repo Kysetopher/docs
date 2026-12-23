@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { DocsShell } from "@/components/docs/DocsShell";
+import { useDocsTitle } from "@/context/DocsNavContext";
 import { getDocBanner } from "@/lib/records/doc-banners";
 import { getSpaceBanner } from "@/lib/records/space-banners";
 import { getSpaceById } from "@/lib/records/spaces";
@@ -8,25 +8,25 @@ import { getSpaceById } from "@/lib/records/spaces";
 export function SpacePage() {
   const { spaceId } = useParams<{ spaceId: string }>();
   const space = spaceId ? getSpaceById(spaceId) : undefined;
+  useDocsTitle(space?.title ?? "Docs");
 
   if (!space) {
     return <Navigate to="/" replace />;
   }
 
   return (
-    <DocsShell>
-      <div className="h-full overflow-y-auto">
+    <div className="h-full overflow-y-auto">
         <div className=" space-y-8">
           <section className="overflow-hidden">
             <div className="relative opacity-85">
               {getSpaceBanner(space.id)}
               <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/35 to-card" />
-              <header className="relative z-10 flex flex-col justify-between gap-3 px-8 py-16 sm:flex-row sm:items-center">
+              <header className="relative z-10 flex min-h-72 flex-col justify-between gap-6 px-8 py-16 sm:min-h-80">
                 <div className="flex items-center gap-3">
                   {space.cardIcon ? <Icon icon={space.cardIcon} className="h-8 w-8 text-primary" /> : null}
                   <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{space.title}</h1>
                 </div>
-                <p className="max-w-3xl text-base z-10 ">{space.description}</p>
+                <p className="z-10 max-w-3xl text-base">{space.description}</p>
               </header>
             </div>
           </section>
@@ -56,7 +56,6 @@ export function SpacePage() {
             ))}
           </section>
         </div>
-      </div>
-    </DocsShell>
+    </div>
   );
 }

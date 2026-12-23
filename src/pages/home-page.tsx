@@ -1,6 +1,5 @@
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
-import { DocsShell } from "@/components/docs/DocsShell";
 import { getSpaceBanner } from "@/lib/records/space-banners";
 import { DOC_SPACES } from "@/lib/records/spaces";
 
@@ -13,7 +12,6 @@ const SPACE_CARD_LAYOUTS = [
 
 export function HomePage() {
   return (
-    <DocsShell>
       <div className="h-full overflow-y-auto">
         <div className="h-full">
           <section className="grid auto-rows-[minmax(15rem,auto)] gap-0 md:grid-cols-2 xl:grid-cols-4 xl:auto-rows-[minmax(14rem,auto)]">
@@ -68,6 +66,5 @@ export function HomePage() {
           </section>
         </div>
       </div>
-    </DocsShell>
   );
 }
