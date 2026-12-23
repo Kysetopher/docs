@@ -19,7 +19,7 @@ const DOC_BANNERS: Record<string, DocBannerConfig> = {
   "market-research": { splash: "halftone", color: "#14b8a6" },
   "scenes-and-examples": { splash: "vertical-lappet-tornado", color: "#f97316" },
   "products-services": { splash: "posturize", color: "#8b5cf6" },
-  "upskill-services": { splash: "lappets", color: "#10b981" },
+  "upskill-services": { splash: "iridescence", color: "#10b981" },
   "target-sectors": { splash: "mercury", color: "#0ea5e9" },
   "research-on-ai-psychosis": { splash: "undertow", color: "#60a5fa" },
   "current-programs-and-figures-in-ai-psychosis": { splash: "bathymetry", color: "#d946ef" },
