@@ -14,6 +14,7 @@ export function HomePage() {
   return (
       <div className="h-full overflow-y-auto">
         <div className="h-full">
+          <h1 className="sr-only">Docs</h1>
           <section className="grid auto-rows-[minmax(15rem,auto)] gap-0 md:grid-cols-2 xl:grid-cols-4 xl:auto-rows-[minmax(14rem,auto)]">
             {DOC_SPACES.map((space, index) => {
               const layoutClass = SPACE_CARD_LAYOUTS[index % SPACE_CARD_LAYOUTS.length];

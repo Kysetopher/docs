@@ -983,7 +983,7 @@ python3 -m vllm.entrypoints.openai.api_server \\
           <CodeBlock
             language="bash"
             code={`# 1. Identify physical vs logical cores
-lscpu | grep -E "Socket|Core\(s\) per socket|Thread\(s\) per core|NUMA node"
+lscpu | grep -E "Socket|Core\\(s\\) per socket|Thread\\(s\\) per core|NUMA node"
 
 # 2. Optimal rule of thumb: -t = physical cores (e.g., 8 on an 8P/16T CPU)
 llama-server -m model.gguf -t 8 -ngl 24

@@ -6,6 +6,7 @@ import type { DocTag } from "@/lib/records/tag-records";
 import { Icon } from "@iconify/react";
 import { type ReactNode } from "react";
 import { useDocsNav, useDocsTitle } from "@/context/DocsNavContext";
+import { flattenSections } from "@/components/docs/doc-sections";
 
 export type DocSection = {
   id: string;
@@ -16,12 +17,8 @@ export type DocSection = {
   children?: DocSection[];
 };
 
-export function flattenSections(sections: DocSection[]): DocSection[] {
-  return sections.flatMap((section) => [
-    section,
-    ...(section.children ? flattenSections(section.children) : []),
-  ]);
-}
+/** Props a banner receives when it acts as the section's header and trigger. */
+type SectionToggleProps = { isOpen: boolean; onToggle: () => void };
 
 function SectionContent({
   section,
@@ -34,12 +31,14 @@ function SectionContent({
 
   // If content exists, it acts as the header and trigger
   const hasContent = !!section.content;
-  const contentWithProps = hasContent && React.isValidElement(section.content)
-    ? React.cloneElement(section.content as React.ReactElement, {
-        isOpen: open,
-        onToggle: () => setOpen((v) => !v)
-      } as any)
-    : section.content;
+  // Only components take the toggle props; a plain DOM element would receive them as attributes.
+  const contentWithProps =
+    hasContent && React.isValidElement<Partial<SectionToggleProps>>(section.content) && typeof section.content.type !== "string"
+      ? React.cloneElement(section.content, {
+          isOpen: open,
+          onToggle: () => setOpen((v) => !v),
+        })
+      : section.content;
 
   return (
     <section

@@ -5,7 +5,7 @@ import { NavItem, SidebarHeader, SidebarSearch, SidebarSection, Tree, type TreeN
 import { DOC_SPACES } from "@/lib/records/spaces";
 import type { DocRecord } from "@/lib/records/doc-types";
 import type { DocSection } from "@/components/docs/DocumentationPage";
-import { flattenSections } from "@/components/docs/DocumentationPage";
+import { flattenSections } from "@/components/docs/doc-sections";
 import { useDocsNav } from "@/context/DocsNavContext";
 
 const sectionNodeId = (doc: DocRecord, sectionId: string) => `${doc.href}#${sectionId}`;

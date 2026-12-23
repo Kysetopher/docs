@@ -1,10 +1,20 @@
 import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, RangeSlider } from "@chris/ui";
-import { useMemo, useState } from "react";
+import { isValidElement, useMemo, useState, type ReactNode } from "react";
 import { SectorHeader } from "./SectorHeader";
 import { ICPTierMatrixGraph, type TierDataPoint } from "@/components/graph/ICPTierMatrixGraph";
 import { GlobalPortfolioSunburst, type SunburstNode } from "@/components/graph/GlobalPortfolioSunburst";
 import { targetSectionsContent, SALES_REFERENCES } from "@/lib/records/sales/target-sections";
 import { Icon } from "@iconify/react";
+
+/** The fields of a sales reference card this hero reads. */
+type SalesRef = { tags?: ReadonlyArray<{ id: string }>; note?: string; sellingStrategy?: string; employeeCount?: number };
+
+const salesRef = (id: string): SalesRef | undefined => (SALES_REFERENCES as Record<string, SalesRef | undefined>)[id];
+
+/** The target ids a sector lists: its banner is rendered with an `ids` prop. */
+function targetIdsOf(content: ReactNode): string[] {
+  return isValidElement<{ ids?: string[] }>(content) ? content.props.ids ?? [] : [];
+}
 
 type CompanySizeBucket = "10-50" | "51-200" | "201-500" | "500+";
 type AiMarginBucket = "0-25" | "26-50" | "51-75" | "76-100";
@@ -54,7 +64,7 @@ const TARGET_PROFILE_OVERRIDES: Record<string, { companySize: CompanySizeBucket;
   canva: { companySize: "500+", aiMargin: 73 },
 };
 
-function inferCompanySize(ref: any): CompanySizeBucket {
+function inferCompanySize(ref: SalesRef): CompanySizeBucket {
   const tags = new Set((ref.tags ?? []).map((tag: { id: string }) => tag.id));
   if (tags.has("government") || tags.has("research") || tags.has("aviation")) return "500+";
   if (tags.has("enterprise")) return "500+";
@@ -66,7 +76,7 @@ function inferCompanySize(ref: any): CompanySizeBucket {
   return "201-500";
 }
 
-function inferAiMargin(ref: any): number {
+function inferAiMargin(ref: SalesRef): number {
   const tags = new Set((ref.tags ?? []).map((tag: { id: string }) => tag.id));
   const note = `${ref.note ?? ""} ${ref.sellingStrategy ?? ""}`.toLowerCase();
   let score = 24;
@@ -154,17 +164,17 @@ export function StrategyHero({ isOpen, onToggle }: { isOpen?: boolean; onToggle?
 
     targetSectionsContent
       .filter((section) => section.id !== "strategy-framework")
-      .forEach((section: any) => {
+      .forEach((section) => {
         regionSet.add(section.title);
-        section.children?.forEach((category: any) => {
-          category.children?.forEach((sector: any) => {
-            const targetIds: string[] = sector.content?.props?.ids || [];
+        section.children?.forEach((category) => {
+          category.children?.forEach((sector) => {
+            const targetIds = targetIdsOf(sector.content);
             if (targetIds.length === 0) return;
 
             verticalSet.add(sector.title);
 
             targetIds.forEach((id) => {
-              const ref = (SALES_REFERENCES as any)[id];
+              const ref = salesRef(id);
               if (!ref) return;
               const override = TARGET_PROFILE_OVERRIDES[id];
               const aiMargin = override?.aiMargin ?? inferAiMargin(ref);
@@ -222,12 +232,12 @@ export function StrategyHero({ isOpen, onToggle }: { isOpen?: boolean; onToggle?
         const categories: SunburstNode[] = [];
         
         if (section.children) {
-          section.children.forEach((category: any) => {
+          section.children.forEach((category) => {
             const sectors: SunburstNode[] = [];
             
             if (category.children) {
-              category.children.forEach((sector: any) => {
-                const targetIds = sector.content?.props?.ids || [];
+              category.children.forEach((sector) => {
+                const targetIds = targetIdsOf(sector.content);
                 const targets: SunburstNode[] = targetIds
                   .filter((id: string) => filteredTargetIds.has(id))
                   .map((id: string) => ({

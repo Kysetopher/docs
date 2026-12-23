@@ -15,6 +15,10 @@ export type NetworkLink = {
   target: string;
 };
 
+/** A node and link as the force simulation sees them: it adds positions and swaps link ids for node objects. */
+type SimNode = NetworkNode & d3.SimulationNodeDatum;
+type SimLink = d3.SimulationLinkDatum<SimNode>;
+
 type SystemFragmentationGraphProps = {
   nodes: NetworkNode[];
   links: NetworkLink[];
@@ -45,8 +49,12 @@ export function SystemFragmentationGraph({ nodes, links, height = 240 }: SystemF
     const svg = d3.select(svgRef.current);
     svg.selectAll("*").remove();
 
-    const simulation = d3.forceSimulation(nodes as any)
-      .force("link", d3.forceLink(links).id((d: any) => d.id).distance(100))
+    // copies, so the simulation never writes into the props it was given
+    const simNodes: SimNode[] = nodes.map((n) => ({ ...n }));
+    const simLinks: SimLink[] = links.map((l) => ({ source: l.source, target: l.target }));
+
+    const simulation = d3.forceSimulation(simNodes)
+      .force("link", d3.forceLink<SimNode, SimLink>(simLinks).id((d) => d.id).distance(100))
       .force("charge", d3.forceManyBody().strength(-500))
       .force("center", d3.forceCenter(width / 2, height / 2))
       .force("collision", d3.forceCollide().radius(45));
@@ -55,14 +63,14 @@ export function SystemFragmentationGraph({ nodes, links, height = 240 }: SystemF
       .attr("stroke", "currentColor")
       .attr("stroke-opacity", 0.1)
       .selectAll("line")
-      .data(links)
+      .data(simLinks)
       .join("line")
       .attr("stroke-width", 1)
       .attr("stroke-dasharray", "3,3");
 
     const node = svg.append("g")
       .selectAll("g")
-      .data(nodes)
+      .data(simNodes)
       .join("g")
       .attr("class", "node-group");
 
@@ -117,13 +125,14 @@ export function SystemFragmentationGraph({ nodes, links, height = 240 }: SystemF
     });
 
     simulation.on("tick", () => {
+      const end = (v: SimLink["source"]) => v as SimNode;
       link
-        .attr("x1", (d: any) => d.source.x)
-        .attr("y1", (d: any) => d.source.y)
-        .attr("x2", (d: any) => d.target.x)
-        .attr("y2", (d: any) => d.target.y);
+        .attr("x1", (d) => end(d.source).x ?? 0)
+        .attr("y1", (d) => end(d.source).y ?? 0)
+        .attr("x2", (d) => end(d.target).x ?? 0)
+        .attr("y2", (d) => end(d.target).y ?? 0);
 
-      node.attr("transform", (d: any) => `translate(${d.x},${d.y})`);
+      node.attr("transform", (d) => `translate(${d.x ?? 0},${d.y ?? 0})`);
     });
 
     // Living "Chaos" effect: Perpetual slow drift

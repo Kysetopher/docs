@@ -1,50 +1,31 @@
-# React + TypeScript + Vite
+# Docs
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The public docs site: spaces (topics) that each hold a set of docs, plus a few standalone pages.
+Built with React, Vite, Tailwind v4 and the shared `@chris/ui` library.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm install
+npm run dev      # local dev server (http://localhost:5173)
+npm run build    # typecheck, then production build into dist/
+npm run lint     # eslint
+npm run preview  # serve the production build
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## Layout
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+- `src/core/Router.tsx`: routes. Every docs page renders inside `DocsLayout` (one sidebar and search for all of them).
+- `src/components/docs/`: the shell and page components (`DocsLayout`, `SpaceDocsSidebar`, `DocumentationPage`) and page-specific blocks.
+- `src/lib/records/spaces/*.tsx`: one file per space, each listing its docs and their sections. `spaces.ts` registers them.
+- `src/lib/records/space-banners.tsx` and `doc-banners.tsx`: which splash each space and doc uses.
+- `src/lib/records/references.ts`, `tag-records.ts`: shared sources and tags referenced from the docs.
+- `public/`: images and video used by the docs. Files there are served as-is.
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## Adding a doc
+
+1. Add a `DocRecord` (see `createDoc` in any space file) to the space's `docs` list. Its `href` is `/spaces/<space>/<doc>`.
+2. Give it a banner in `doc-banners.tsx`.
+3. Its sections appear in the sidebar automatically, so keep section `id`s unique within the doc.
+
+Design rules: the colour and size values come from the shared design tokens (`@chris/tokens`), never hard-coded.

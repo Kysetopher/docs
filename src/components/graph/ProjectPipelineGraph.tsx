@@ -36,7 +36,7 @@ export function ProjectPipelineGraph({ data, height = 200 }: ProjectPipelineGrap
     const maxVal = d3.max(data, d => d.count) || 100;
     
     return { margin, yScale, maxVal };
-  }, [data, width, height]);
+  }, [data, height]);
 
   useEffect(() => {
     if (!svgRef.current || width === 0) return;

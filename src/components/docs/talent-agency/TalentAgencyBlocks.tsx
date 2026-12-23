@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, buttonClass, cn } from "@chris/ui";
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
 import { ReferenceChip } from "@/components/ui/reference-chip";

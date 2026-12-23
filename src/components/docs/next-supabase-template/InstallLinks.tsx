@@ -55,7 +55,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function useOs() {
+function useOs() {
   const os = useSyncExternalStore(subscribe, getOs, () => "windows" as Os);
   return { os, setOs };
 }
@@ -270,7 +270,7 @@ function subscribeFolder(listener: () => void) {
   return () => folderListeners.delete(listener);
 }
 
-export function claudeCodeLink(prompt: string, folder?: string) {
+function claudeCodeLink(prompt: string, folder?: string) {
   const params = new URLSearchParams({ q: prompt });
   const path = folder?.trim().replace(/^["']|["']$/g, "");
   if (path) params.set("folder", path);

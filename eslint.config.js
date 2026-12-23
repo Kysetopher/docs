@@ -23,4 +23,11 @@ export default tseslint.config({
       { allowConstantExport: true },
     ],
   },
+}, {
+  // Record modules hold page data (and the JSX helpers that render it) and context modules pair a
+  // provider with its hook. Neither is a component-only file, so Fast Refresh's rule does not apply.
+  files: ['src/lib/records/**/*.{ts,tsx}', 'src/context/**/*.{ts,tsx}'],
+  rules: {
+    'react-refresh/only-export-components': 'off',
+  },
 })

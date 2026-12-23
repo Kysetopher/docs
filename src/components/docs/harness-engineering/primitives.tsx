@@ -69,7 +69,7 @@ export function ArrowMarkers({ idPrefix }: { idPrefix: string }) {
   );
 }
 
-export function markerUrl(idPrefix: string, tone: Tone) {
+function markerUrl(idPrefix: string, tone: Tone) {
   return `url(#${idPrefix}-${tone})`;
 }
 

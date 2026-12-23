@@ -3,6 +3,7 @@ import { SPLASHES } from "@chris/ui/splash";
 export function SplashesPage() {
   return (
       <div className="h-full overflow-y-auto">
+        <h1 className="sr-only">Splashes</h1>
 
           <section className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {SPLASHES.map(({ id, label, Component }) => (

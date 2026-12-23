@@ -2,6 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { SALES_REFERENCES } from "@/lib/records/sales/target-sections";
 
+/** The fields of a sales reference card that the sunburst's tooltip shows (not every card has each one). */
+type SalesReference = {
+  href?: string;
+  title: string;
+  note?: string;
+  metadata?: Record<string, string>;
+  painPoints?: string[];
+  sellingStrategy?: string;
+  photo?: { src: string };
+};
+
+/** Looks up a target's reference card by id (the sales targets' data is keyed by id). */
+const referenceFor = (id: string | undefined): SalesReference | undefined =>
+  id ? (SALES_REFERENCES as Record<string, SalesReference | undefined>)[id] : undefined;
+
 export type SunburstNode = {
   name: string;
   targetId?: string;
@@ -10,6 +25,9 @@ export type SunburstNode = {
   children?: SunburstNode[];
   color?: string;
 };
+
+/** A d3 partition node, with the dotted id the sunburst uses to match a node's descendants. */
+type PartitionNode = d3.HierarchyRectangularNode<SunburstNode> & { id: string };
 
 type GlobalPortfolioSunburstProps = {
   data: SunburstNode;
@@ -112,11 +130,12 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
       .sum(d => d.value || 1)
       .sort((a, b) => (b.value || 0) - (a.value || 0));
 
-    root.each((d: any) => {
-      d.id = d.ancestors().reverse().map((a: any) => a.data.name).join("/");
+    root.each((node) => {
+      (node as PartitionNode).id = node.ancestors().reverse().map((a) => a.data.name).join("/");
     });
 
     partition(root);
+    const nodes = root.descendants() as PartitionNode[];
 
     const arc = d3.arc<d3.HierarchyRectangularNode<SunburstNode>>()
       .startAngle(d => d.x0)
@@ -135,17 +154,17 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
     const hitGroup = g.append("g").attr("class", "hit-areas");
 
     // Create clip-paths for target leaves
-    root.descendants().filter(d => d.depth === 4).forEach((d: any, i) => {
+    nodes.filter(d => d.depth === 4).forEach((d, i) => {
       defs.append("clipPath")
         .attr("id", `clip-${i}`)
         .append("path")
-        .attr("d", arc(d as any));
+        .attr("d", arc(d));
     });
 
     const visualPaths = visualGroup.selectAll("path")
-      .data(root.descendants().filter(d => d.depth > 0))
+      .data(nodes.filter(d => d.depth > 0))
       .join("path")
-      .attr("fill", (d: any) => {
+      .attr("fill", (d: PartitionNode) => {
         if (d.depth === 1) {
           const patternId = `flag-${d.data.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}`;
           if (FLAG_MAP[d.data.name]) return `url(#${patternId})`;
@@ -155,34 +174,35 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           const patternId = `sector-${d.data.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}`;
           if (SECTOR_IMAGE_MAP[d.data.name]) return `url(#${patternId})`;
         }
-        const baseColor = d.depth === 2 ? color(d.parent.data.name) : d.depth === 3 ? color(d.parent.parent.data.name) : color(d.parent.parent.parent.data.name);
-        return d3.interpolateRgb(baseColor, "#000")(d.depth === 4 ? 0.5 : d.depth === 3 ? 0.3 : 0.1);
+        // every segment takes its colour from its region (the depth-1 ancestor)
+        const regionName = d.ancestors().find((a) => a.depth === 1)?.data.name ?? "";
+        return d3.interpolateRgb(color(regionName), "#000")(d.depth === 4 ? 0.5 : d.depth === 3 ? 0.3 : 0.1);
       })
       .attr("fill-opacity", d => (d.depth === 1 ? 0.9 : d.depth === 3 ? 0.6 : 0.4))
       .attr("stroke", "#fff")
       .attr("stroke-width", 0.5)
       .attr("stroke-opacity", 0.1)
-      .attr("d", arc as any);
+      .attr("d", (d: PartitionNode) => arc(d));
 
     // Render Category Icons (depth 2)
     const catIcons = categoryIconGroup.selectAll("image")
-      .data(root.descendants().filter(d => d.depth === 2))
+      .data(nodes.filter(d => d.depth === 2))
       .join("image")
-      .attr("xlink:href", (d: any) => CATEGORY_ICON_MAP[d.data.name] || null)
+      .attr("xlink:href", (d: PartitionNode) => CATEGORY_ICON_MAP[d.data.name] || null)
       .attr("width", 24)
       .attr("height", 24)
-      .attr("x", (d: any) => arc.centroid(d as any)[0] - 12)
-      .attr("y", (d: any) => arc.centroid(d as any)[1] - 12)
+      .attr("x", (d: PartitionNode) => arc.centroid(d)[0] - 12)
+      .attr("y", (d: PartitionNode) => arc.centroid(d)[1] - 12)
       .attr("pointer-events", "none")
       .attr("opacity", 0.8)
       .attr("class", "category-icon");
 
     // Render Leaf Icons (depth 4)
     const leafIcons = leafIconGroup.selectAll("image")
-      .data(root.descendants().filter(d => d.depth === 4))
+      .data(nodes.filter(d => d.depth === 4))
       .join("image")
-      .attr("xlink:href", (d: any) => {
-        const ref = (SALES_REFERENCES as any)[d.data.targetId];
+      .attr("xlink:href", (d: PartitionNode) => {
+        const ref = referenceFor(d.data.targetId);
         if (ref?.href) {
           const domain = new URL(ref.href).hostname;
           return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
@@ -191,28 +211,28 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
       })
       .attr("width", 32)
       .attr("height", 32)
-      .attr("x", (d: any) => arc.centroid(d as any)[0] - 16)
-      .attr("y", (d: any) => arc.centroid(d as any)[1] - 16)
-      .attr("clip-path", (_d: any, i) => `url(#clip-${i})`)
+      .attr("x", (d: PartitionNode) => arc.centroid(d)[0] - 16)
+      .attr("y", (d: PartitionNode) => arc.centroid(d)[1] - 16)
+      .attr("clip-path", (_d: PartitionNode, i: number) => `url(#clip-${i})`)
       .attr("pointer-events", "none")
       .attr("opacity", 0.95)
       .attr("class", "leaf-brand-icon");
 
     hitGroup.selectAll("path")
-      .data(root.descendants().filter(d => d.depth > 0))
+      .data(nodes.filter(d => d.depth > 0))
       .join("path")
-      .attr("d", arc as any)
+      .attr("d", (d: PartitionNode) => arc(d))
       .attr("fill", "transparent")
       .style("cursor", "crosshair")
-      .on("mouseenter", function(_event, d: any) {
+      .on("mouseenter", function(_event: MouseEvent, d: PartitionNode) {
         const offset = 25;
         const descendants = d.descendants();
-        const descendantIds = new Set(descendants.map((desc: any) => desc.id));
+        const descendantIds = new Set(descendants.map((desc: PartitionNode) => desc.id));
         const angle = (d.x0 + d.x1) / 2;
         const tx = Math.sin(angle) * offset;
         const ty = -Math.cos(angle) * offset;
 
-        visualPaths.filter((node: any) => descendantIds.has(node.id))
+        visualPaths.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(350)
@@ -220,7 +240,7 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           .attr("transform", `translate(${tx},${ty})`)
           .attr("fill-opacity", 0.95);
 
-        catIcons.filter((node: any) => descendantIds.has(node.id))
+        catIcons.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(350)
@@ -228,7 +248,7 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           .attr("transform", `translate(${tx},${ty})`)
           .attr("opacity", 1);
 
-        leafIcons.filter((node: any) => descendantIds.has(node.id))
+        leafIcons.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(350)
@@ -239,7 +259,7 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
         const label = d.depth === 1 ? 'REGION' : d.depth === 2 ? 'CATEGORY' : d.depth === 3 ? 'SECTOR' : 'TARGET';
         
         if (d.depth === 4 && d.data.targetId) {
-          const ref = (SALES_REFERENCES as any)[d.data.targetId];
+          const ref = referenceFor(d.data.targetId);
           if (ref) {
             const domain = ref.href ? new URL(ref.href).hostname : '';
             const faviconUrl = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : null;
@@ -331,9 +351,9 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           .style("left", x + "px")
           .style("top", y + "px");
       })
-      .on("click", function(_event, d: any) {
+      .on("click", function(_event: MouseEvent, d: PartitionNode) {
         if (d.depth === 4 && d.data.targetId) {
-          const ref = (SALES_REFERENCES as any)[d.data.targetId];
+          const ref = referenceFor(d.data.targetId);
           if (ref?.href) {
             window.open(ref.href, "_blank", "noopener,noreferrer");
           }
@@ -344,19 +364,19 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           }
         }
       })
-      .on("mouseleave", function(_event, d: any) {
+      .on("mouseleave", function(_event: MouseEvent, d: PartitionNode) {
         const descendants = d.descendants();
-        const descendantIds = new Set(descendants.map((desc: any) => desc.id));
+        const descendantIds = new Set(descendants.map((desc: PartitionNode) => desc.id));
 
-        visualPaths.filter((node: any) => descendantIds.has(node.id))
+        visualPaths.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(250)
           .ease(d3.easeCubicIn)
           .attr("transform", "translate(0,0)")
-          .attr("fill-opacity", (node: any) => node.depth === 1 ? 0.9 : node.depth === 3 ? 0.6 : 0.4);
+          .attr("fill-opacity", (node: PartitionNode) => node.depth === 1 ? 0.9 : node.depth === 3 ? 0.6 : 0.4);
 
-        catIcons.filter((node: any) => descendantIds.has(node.id))
+        catIcons.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(250)
@@ -364,7 +384,7 @@ export function GlobalPortfolioSunburst({ data, height = 700 }: GlobalPortfolioS
           .attr("transform", "translate(0,0)")
           .attr("opacity", 0.8);
 
-        leafIcons.filter((node: any) => descendantIds.has(node.id))
+        leafIcons.filter((node: PartitionNode) => descendantIds.has(node.id))
           .interrupt()
           .transition()
           .duration(250)
