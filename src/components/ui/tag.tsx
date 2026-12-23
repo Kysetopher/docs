@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import { Tag as UiTag } from "@chris/ui";
+import { Badge } from "@chris/ui";
 import type { DocTag, DocTagColor } from "@/lib/records/tag-records";
 
 type TagProps = {
@@ -40,16 +40,17 @@ const COLOR: Record<DocTagColor, string> = {
 export function Tag({ tag, className, compact, iconOnly, borderless }: TagProps) {
   const small = compact || iconOnly;
   return (
-    <UiTag
-      label={tag.label}
+    <Badge
       color={COLOR[tag.color] ?? COLOR.slate}
-      icon={<Icon icon={tag.icon} className={small ? "size-3" : "size-3.5"} />}
+      media={<Icon icon={tag.icon} className={small ? "size-3" : "size-3.5"} />}
       description={tag.description}
-      compact={compact}
+      size={compact ? "sm" : "md"}
+      variant={borderless ? "soft" : "outline"}
       iconOnly={iconOnly}
-      borderless={borderless}
       className={className}
-    />
+    >
+      {tag.label}
+    </Badge>
   );
 }
 

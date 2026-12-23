@@ -1,15 +1,13 @@
 import { DocsShell } from "@/components/docs/DocsShell";
-import { getSplashGalleryItems } from "@/lib/splash/registry";
+import { SPLASHES } from "@chris/ui/splash";
 
 export function SplashesPage() {
-  const splashes = getSplashGalleryItems();
-
   return (
     <DocsShell>
       <div className="h-full overflow-y-auto">
 
           <section className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {splashes.map(({ id, label, Component }) => (
+            {SPLASHES.map(({ id, label, Component }) => (
               <article
                 key={id}
                 className="group relative isolate overflow-hidden"
